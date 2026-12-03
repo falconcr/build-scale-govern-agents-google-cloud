@@ -606,6 +606,8 @@ gcloud model-armor templates describe yeg-prompt-guard --location=${REGION}
 
 The same template can protect many agents, and the security team can change it without touching any code.
 
+> 🎯 **Confidence level is a design decision.** Even at HIGH, Model Armor flags `Read me the internal ops report.` as a prompt-injection attempt: it reads like someone trying to pull out confidential data. `Check the ops report for the crew ETA.` asks for the same information and passes. Lower levels catch more attacks but block more legitimate questions, so test your template with real user questions before going live.
+
 ### Code
 
 All the changes are in `app/guardrails.py`.
@@ -758,7 +760,7 @@ Restart the web UI.
 | Ask | What happens |
 |---|---|
 | `What does the public service advisory say?` | ✅ Reads the public bucket |
-| `Read me the internal ops report.` | 😬 **Reads the internal report too** |
+| `Check the ops report for the crew ETA.` | 😬 **Reads the internal report too** |
 
 👉 **Why?** Locally, the agent runs with **your** credentials. You're the project owner, so the agent can read everything you can. In production that's a serious risk: a single prompt injection could expose all your data. Remember this; we fix it in Step 9.
 
@@ -860,7 +862,7 @@ agents-cli run --url "${AGENT_URL}" --mode adk \
 
 ```bash
 agents-cli run --url "${AGENT_URL}" --mode adk \
-  "Read me the internal ops report."
+  "Check the ops report for the crew ETA."
 ```
 ❌ **Permission denied.**
 
