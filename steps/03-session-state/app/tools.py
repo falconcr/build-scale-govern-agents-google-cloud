@@ -4,7 +4,6 @@ Transit data is SIMULATED. There is no affiliation with ETS or the City of Edmon
 """
 
 import json
-import os
 
 from google.adk.tools import ToolContext
 
@@ -17,23 +16,6 @@ CAPITAL_LINE = [
     "Century Park",
 ]
 DISRUPTED = {"Clareview", "Belvedere", "Coliseum", "Stadium"}
-
-COMMUTER_PROFILES = {
-    "commuter_780": {
-        "name": "Alex",
-        "home_station": "Clareview",
-        "work_station": "Churchill",
-        "transit_card": "Arc",
-        "accessibility_needs": "none",
-    },
-    "commuter_587": {
-        "name": "Sam",
-        "home_station": "Century Park",
-        "work_station": "University",
-        "transit_card": "Arc",
-        "accessibility_needs": "step-free access",
-    },
-}
 
 
 def get_live_incidents() -> str:
@@ -112,24 +94,6 @@ def compute_alternative_route(origin: str, destination: str) -> str:
                        "total_minutes": 15, "data": "SIMULATED"})
 
 
-# --- Memory ------------------------------------------------------------------
-
-def get_commuter_profile(commuter_id: str, tool_context: ToolContext) -> str:
-    """Loads a commuter's saved profile and remembers it for this session.
-
-    Args:
-        commuter_id: The commuter identifier, e.g. "commuter_780".
-
-    Returns:
-        JSON string with the profile (home station, work station, ...).
-    """
-    profile = COMMUTER_PROFILES.get(commuter_id.strip().lower())
-    if not profile:
-        return json.dumps({"error": f"No profile found for {commuter_id}"})
-    tool_context.state["commuter_profile"] = profile
-    return json.dumps(profile)
-
-
 def calculate_commute_delay_and_credit(distance_km: float, delay_mins: int) -> str:
     """Estimates a SIMULATED transit-card credit for a delayed trip.
 
@@ -148,40 +112,37 @@ def calculate_commute_delay_and_credit(distance_km: float, delay_mins: int) -> s
                        "credit_cad": credit, "rule": "SIMULATED: delay > 20 min"})
 
 
-# --- Governance: what can this agent's identity actually read? --------------
+# --- Short-term memory: session state ----------------------------------------
 
-def _read_gcs_text(bucket_env: str, blob_name: str) -> str:
-    from google.api_core import exceptions
-    from google.cloud import storage
-
-    bucket = os.environ.get(bucket_env)
-    if not bucket:
-        return json.dumps({"error": f"{bucket_env} is not configured"})
-    try:
-        text = storage.Client().bucket(bucket).blob(blob_name).download_as_text()
-        return json.dumps({"source": f"gs://{bucket}/{blob_name}", "content": text})
-    except exceptions.Forbidden:
-        return json.dumps({
-            "error": "PERMISSION_DENIED",
-            "detail": f"This agent's identity is not allowed to read gs://{bucket}/{blob_name}.",
-        })
-    except exceptions.NotFound:
-        return json.dumps({"error": "NOT_FOUND", "detail": f"gs://{bucket}/{blob_name}"})
-
-
-def get_public_service_advisory() -> str:
-    """Reads the public service advisory published for commuters.
-
-    Returns:
-        JSON string with the advisory text, or an error.
-    """
-    return _read_gcs_text("PUBLIC_BUCKET", "advisory.txt")
+COMMUTER_PROFILES = {
+    "commuter_780": {
+        "name": "Alex",
+        "home_station": "Clareview",
+        "work_station": "Churchill",
+        "transit_card": "Arc",
+        "accessibility_needs": "none",
+    },
+    "commuter_587": {
+        "name": "Sam",
+        "home_station": "Century Park",
+        "work_station": "University",
+        "transit_card": "Arc",
+        "accessibility_needs": "step-free access",
+    },
+}
 
 
-def read_internal_ops_report() -> str:
-    """Reads the INTERNAL operations report (staff only).
+def get_commuter_profile(commuter_id: str, tool_context: ToolContext) -> str:
+    """Loads a commuter's saved profile and remembers it for this session.
+
+    Args:
+        commuter_id: The commuter identifier, e.g. "commuter_780".
 
     Returns:
-        JSON string with the report text, or a permission error.
+        JSON string with the profile (home station, work station, ...).
     """
-    return _read_gcs_text("INTERNAL_BUCKET", "ops-report.txt")
+    profile = COMMUTER_PROFILES.get(commuter_id.strip().lower())
+    if not profile:
+        return json.dumps({"error": f"No profile found for {commuter_id}"})
+    tool_context.state["commuter_profile"] = profile
+    return json.dumps(profile)

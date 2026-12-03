@@ -31,6 +31,11 @@ from google.adk.cli.utils.service_factory import create_session_service_from_opt
 SESSION_SERVICE_URI = "shared://session"
 ARTIFACT_SERVICE_URI = "shared://artifact"
 
+
+def memory_service_uri() -> str | None:
+    """Memory Bank is used only when MEMORY_BANK is set (Step 4 of the workshop)."""
+    return "shared://memory" if os.environ.get("MEMORY_BANK") else None
+
 _AGENT_DIR = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
@@ -67,6 +72,25 @@ def get_artifact_service():
     return InMemoryArtifactService()
 
 
+@functools.cache
+def get_memory_service():
+    """Memory Bank service when MEMORY_BANK is set, else None.
+
+    MEMORY_BANK is a full resource name:
+    projects/PROJECT/locations/REGION/reasoningEngines/ID
+    """
+    name = os.environ.get("MEMORY_BANK")
+    if not name:
+        return None
+    from google.adk.memory import VertexAiMemoryBankService
+
+    _, project, _, location, _, engine_id = name.split("/")
+    return VertexAiMemoryBankService(
+        project=project, location=location, agent_engine_id=engine_id
+    )
+
+
 _registry = get_service_registry()
 _registry.register_session_service("shared", lambda uri, **kw: get_session_service())
 _registry.register_artifact_service("shared", lambda uri, **kw: get_artifact_service())
+_registry.register_memory_service("shared", lambda uri, **kw: get_memory_service())

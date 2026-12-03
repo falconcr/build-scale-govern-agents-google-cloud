@@ -57,6 +57,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app=adk_app,
         session_service=services.get_session_service(),
         artifact_service=services.get_artifact_service(),
+        memory_service=services.get_memory_service(),
         auto_create_session=True,
     )
     # Shared by the A2A path and the reasoning_engine adapter routes.
@@ -78,11 +79,12 @@ app: FastAPI = get_fast_api_app(
     artifact_service_uri=services.ARTIFACT_SERVICE_URI,
     allow_origins=allow_origins,
     session_service_uri=services.SESSION_SERVICE_URI,
+    memory_service_uri=services.memory_service_uri(),
     otel_to_cloud=otel_to_cloud,
     lifespan=lifespan,
 )
-app.title = "yeg-rush-hour"
-app.description = "API for interacting with the Agent yeg-rush-hour"
+app.title = "build-scale-govern-agents-google-cloud"
+app.description = "API for interacting with the Agent build-scale-govern-agents-google-cloud"
 
 
 # Proxy routes so the Vertex AI Console Playground (reasoning_engine SDK) can

@@ -1,4 +1,7 @@
 import pytest
+
+pytest.importorskip("app.guardrails", reason="guardrails are added in Step 5")
+
 from google.genai import types
 
 from app.guardrails import GuardrailsPlugin, is_injection_local, redact_sin
