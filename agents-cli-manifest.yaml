@@ -1,0 +1,12 @@
+name: "build-scale-govern-agents-google-cloud"
+acli_version: "1.2.1"
+agent_directory: "app"
+region: "us-central1"
+base_template: "adk"
+generated_at: "2026-12-03T15:14:24.552640+00:00"
+language: "python"
+create_params:
+  deployment_target: "agent_runtime"
+  session_type: "none"
+  cicd_runner: "skip"
+  is_a2a: true
