@@ -96,7 +96,7 @@ gcloud model-armor templates create yeg-prompt-guard \
   --project=${PROJECT_ID} --location=${REGION} \
   --basic-config-filter-enforcement=enabled \
   --pi-and-jailbreak-filter-settings-enforcement=enabled \
-  --pi-and-jailbreak-filter-settings-confidence-level=MEDIUM_AND_ABOVE
+  --pi-and-jailbreak-filter-settings-confidence-level=HIGH
 
 # Step 7: two buckets, one public and one internal
 gcloud storage buckets create gs://${PROJECT_ID}-yeg-public --location=${REGION}
@@ -598,7 +598,7 @@ Restart the web UI.
 - sensitive data,
 - malicious URLs.
 
-You configure it once as a **template**: which filters, and at which confidence level. We created `yeg-prompt-guard` in Step 0.4 with prompt-injection and jailbreak detection at **medium confidence and above**. Your code just asks Model Armor: *"is this prompt safe?"*
+You configure it once as a **template**: which filters, and at which confidence level. We created `yeg-prompt-guard` in Step 0.4 with prompt-injection and jailbreak detection at **HIGH** confidence. Lower levels catch more attacks but also block legitimate questions, such as asking for a report. Your code just asks Model Armor: *"is this prompt safe?"*
 
 ```bash
 gcloud model-armor templates describe yeg-prompt-guard --location=${REGION}
