@@ -661,10 +661,15 @@ def is_injection_model_armor(text: str) -> Optional[bool]:
 
 def is_injection(text: str) -> bool:
     verdict = is_injection_model_armor(text)
-    return is_injection_local(text) if verdict is None else verdict
+    source = "Model Armor"
+    if verdict is None:
+        verdict, source = is_injection_local(text), "local keyword check"
+    if verdict:
+        print(f"[guardrails] prompt blocked by {source}")
+    return verdict
 ```
 
-If Model Armor is unavailable, the code falls back to the local check, so the agent is never left unprotected.
+If Model Armor is unavailable, the code falls back to the local check, so the agent is never left unprotected. Whenever a prompt is blocked, the terminal shows which check blocked it.
 
 **3. In `before_model_callback`, change one line:**
 
